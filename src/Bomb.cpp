@@ -48,11 +48,11 @@ void Bomb::draw(sf::RenderTarget& target, const Board& board)
 void Bomb::update(Board& board)
 {
 
-    if (m_clock.getElapsedTime().asSeconds() >= 4.f){
+    if (m_clock.getElapsedTime().asSeconds() >= 3.5){
         m_toDisappear = true;
         m_exploded = false;
 
-    } else if (!m_exploded && m_clock.getElapsedTime().asSeconds() >= 3.f)
+    } else if (!m_exploded && m_clock.getElapsedTime().asSeconds() >= 2.5)
     {
         m_armed = false;
         m_exploded = true;

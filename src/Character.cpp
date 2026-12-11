@@ -4,6 +4,7 @@
 
 #include "Character.h"
 
+
 Character::Character(float size, sf::Vector2f startPosition, float velocity, sf::Color color)
     : m_position{startPosition},
       m_halfSize{size},
@@ -21,8 +22,17 @@ void Character::draw(sf::RenderTarget& target)
     target.draw(m_shape);
 }
 
+sf::FloatRect Character::getBounds() const
+{
+    return {
+        {m_position.x - m_halfSize, m_position.y - m_halfSize},
+        {m_halfSize * 2.f, m_halfSize * 2.f}
+    };
+}
+
 void Character::tryMove(float dx, float dy, const Board& board)
 {
+    m_if_success = false;
     // Najpierw próbujemy ruchu po osi X
     sf::Vector2f nextPosition{m_position.x + dx, m_position.y};
     sf::FloatRect bounds{
@@ -30,8 +40,11 @@ void Character::tryMove(float dx, float dy, const Board& board)
         {m_halfSize * 2.f, m_halfSize * 2.f}
     };
 
-    if (board.canOccupy(bounds))
+    if (board.canOccupy(bounds) && dx != 0.f)
+    {
         m_position.x = nextPosition.x;
+        m_if_success = true;
+    }
 
     // Potem osobno sprawdzamy oś Y
     nextPosition = {m_position.x, m_position.y + dy};
@@ -40,6 +53,17 @@ void Character::tryMove(float dx, float dy, const Board& board)
         {m_halfSize * 2.f, m_halfSize * 2.f}
     };
 
-    if (board.canOccupy(bounds))
+    if (board.canOccupy(bounds) && dy != 0.f)
+    {
         m_position.y = nextPosition.y;
+        m_if_success = true;
+    }
+
 }
+
+void Character::setPosition(const sf::Vector2f& position)
+{
+    m_position = position;
+}
+
+

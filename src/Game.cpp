@@ -12,8 +12,8 @@ Game::Game(sf::RenderWindow& window)
     m_player{static_cast<float>(m_board.getTileHeight() * 0.2)}
 {
     window.setFramerateLimit(60);
-
-
+    m_enemies.emplace_back(m_board.getTileHeight() * 0.4f, sf::Vector2f{1160.f, 120.f});
+    m_enemies.emplace_back(m_board.getTileHeight() * 0.1f, sf::Vector2f{1160.f, 620.f}, 3.f, sf::Color::Blue);
 }
 
 void Game::run()
@@ -30,7 +30,8 @@ void Game::run()
 void Game::handleEvents()
 {
     while (const std::optional event = m_window.pollEvent()) {
-        if (event->is<sf::Event::Closed>()) {
+        if (event->is<sf::Event::Closed>())
+        {
             m_window.close();
         }
     }
@@ -44,18 +45,17 @@ void Game::draw()
     if (m_bomb)
         m_bomb->draw(m_window, m_board);
     m_player.draw(m_window);
+    for (auto& enemy : m_enemies)
+        enemy.draw(m_window);
     m_window.display();
 }
 
 void Game::update()
 {
-    // Przekazujemy planszę graczowi, aby mógł sprawdzać kolizje.
+
     m_player.move(m_board);
-    // Zamieniamy pozycję gracza w pikselach na indeks kafelka.
-    const sf::Vector2f playerPosition = m_player.getPosition();
-    const int column = static_cast<int>(playerPosition.x / m_board.getTileWidth());
-    const int row = static_cast<int>(playerPosition.y / m_board.getTileHeight());
-    const sf::Vector2i playerTile{column, row};
+    for (auto& enemy : m_enemies)
+        enemy.move(m_board);
 
     const bool spaceIsPressed =
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space);
@@ -71,8 +71,8 @@ void Game::update()
 
         // Bomba pojawia się na środku kafelka, na którym stoi gracz.
         const sf::Vector2f tileCenter{
-            (column + 0.5f) * m_board.getTileWidth(),
-            (row + 0.5f) * m_board.getTileHeight()
+            (static_cast<float>(getTile(m_player).x) + 0.5f) * m_board.getTileWidth(),
+            (static_cast<float>(getTile(m_player).y) + 0.5f) * m_board.getTileHeight()
         };
 
         m_bomb.emplace(tileCenter, bombSize);
@@ -93,16 +93,34 @@ void Game::update()
         if (m_bomb->isExploded()){
             for (const auto& tile: m_bomb->getAffectedTiles())
             {
-                if (tile == playerTile)
+                for (int i = static_cast<int>(m_enemies.size()) - 1; i >= 0; --i)
                 {
-                    // Śmierć gracza i koniec gry
+                    if (getTile(m_enemies[i]) == tile)
+                        m_enemies.erase(m_enemies.begin() + i);
+                }
+                if (getTile(m_player) == tile)
+                {
                     m_window.close();
                 }
             }
         }
     }
 
+    for (const auto& enemy : m_enemies)
+    {
+        if (m_player.getBounds().findIntersection(enemy.getBounds()))
+            m_window.close();
+    }
 
     // Zapisujemy stan klawisza na potrzeby wykrycia nowego naciśnięcia.
     m_spaceWasPressed = spaceIsPressed;
+}
+
+sf::Vector2i Game::getTile(const Character& character) const
+{
+    const sf::Vector2f pos = character.getPosition();
+    return {
+        static_cast<int>(pos.x / m_board.getTileWidth()),
+        static_cast<int>(pos.y / m_board.getTileHeight())
+    };
 }

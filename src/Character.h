@@ -22,6 +22,8 @@ protected:
     // Przesuwa postać z uwzględnieniem kolizji z planszą.
     void tryMove(float dx, float dy, const Board& board);
 
+    bool m_if_success{true};
+
 public:
     Character(float size, sf::Vector2f startPosition, float velocity, sf::Color color);
     virtual ~Character() = default;
@@ -32,6 +34,9 @@ public:
     virtual void move(const Board& board) = 0;
 
     sf::Vector2f getPosition() const { return m_position; }
+
+    sf::FloatRect getBounds() const;
+    void setPosition(const sf::Vector2f& position);
 };
 
 
