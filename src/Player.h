@@ -13,6 +13,7 @@ public:
     Player(float size);
 
     void move(const Board& board) override;
+    void reset();
 };
 
 

@@ -4,6 +4,7 @@
 
 #ifndef CMAKESFMLPROJECT_BOARD_H
 #define CMAKESFMLPROJECT_BOARD_H
+#include <string>
 #include <vector>
 #include "Tile.h"
 
@@ -16,6 +17,9 @@ class Board
     // Rozmiar pojedynczego kafelka w pikselach.
     float m_tileWidth;
     float m_tileHeight;
+    const sf::Vector2f m_tileSize;
+
+    const std::vector<std::string> m_layout;
 
     // Kafelki są przechowywane jako [wiersz][kolumna].
     std::vector<std::vector<Tile>> m_tiles;
@@ -34,6 +38,8 @@ public:
     // Rozmiary potrzebne m.in. do przeliczania pikseli na kafelki.
     float getTileWidth() const { return m_tileWidth; }
     float getTileHeight() const { return m_tileHeight; }
+
+    void resetBoard();
 };
 
 
