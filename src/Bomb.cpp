@@ -7,7 +7,7 @@
 Bomb::Bomb(sf::Vector2f position, sf::Vector2f size):
 m_position{position},
 m_size{size},
-m_armed{false},
+m_armed{true},
 m_exploded{false},
 m_toDisappear{false}
 {
@@ -16,18 +16,17 @@ m_toDisappear{false}
     m_shape.setOrigin({m_size.x / 2.f, m_size.y / 2.f});
     m_shape.setFillColor(sf::Color::Black);
 
+    m_shape.setPosition(m_position);
+
 }
 
-void Bomb::draw(sf::RenderTarget& target, const Board& board)
+void Bomb::draw(sf::RenderTarget& target, const Board& board) const
 {
-    // Rysujemy bombę; linie dodajemy tylko w stanie wybuchu.
-    m_armed = true;
-    m_shape.setPosition(m_position);
-    target.draw(m_shape);
+
     if (m_exploded)
     {
         sf::RectangleShape flame{{board.getTileWidth(), board.getTileHeight()}};
-        flame.setFillColor(sf::Color::Yellow);
+        flame.setFillColor({251, 139, 35});
         for (const auto& tile: m_affectedTiles)
         {
             flame.setPosition({
@@ -39,7 +38,6 @@ void Bomb::draw(sf::RenderTarget& target, const Board& board)
     }
     else
     {
-        m_shape.setPosition(m_position);
         target.draw(m_shape);
     }
 

@@ -10,18 +10,18 @@
 
 class Character
 {
-protected:
+private:
     // Kształt i pozycja środka postaci na ekranie.
     sf::RectangleShape m_shape;
     sf::Vector2f m_position;
 
     // Połowa długości boku hitboxa oraz przesunięcie na klatkę.
     float m_halfSize;
-    float m_velocity;
 
+protected:
+    float m_velocity;
     // Przesuwa postać z uwzględnieniem kolizji z planszą.
     void tryMove(float dx, float dy, const Board& board);
-
     bool m_if_success{true};
 
 public:

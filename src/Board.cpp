@@ -8,43 +8,24 @@
 
 Board::Board(int columns, int rows):
 m_columns{columns},
-m_rows{rows}
-{
-    m_tileWidth = 1280.f / static_cast<float>(m_columns);
-    m_tileHeight = 720.f / static_cast<float>(m_rows);
-
-    const sf::Vector2f tileSize{m_tileWidth, m_tileHeight};
-
+m_rows{rows},
+m_tileWidth{1280.f / static_cast<float>(m_columns)},
+m_tileHeight{720.f / static_cast<float>(m_rows)},
+m_tileSize{m_tileWidth, m_tileHeight},
+m_layout{
     // '#' = ściana niezniszczalna, 'B' = blok zniszczalny, '.' = trawa
-    const std::vector<std::string> layout = {
-        "###############",
-        "#..B.B.B.B.B..#",
-        "#.#B#.#B#.#B#.#",
-        "#.BB.BB.BB.BB.#",
-        "#.#.#B#.#B#.#B#",
-        "#.BB.BB.BB.BB.#",
-        "#.#B#.#B#.#B#.#",
-        "#..B.B.B.B.B..#",
-        "###############"
-    };
-
-    for (int y = 0; y < m_rows; ++y)
-    {
-        std::vector<Tile> row;
-
-        for (int x = 0; x < m_columns; ++x)
-        {
-            const char cell = layout[y][x];
-            if (cell == '#')
-                row.emplace_back(false, false, tileSize); // nieprzechodnia ściana
-            else if (cell == 'B')
-                row.emplace_back(false, true, tileSize);  // zniszczalny blok
-            else
-                row.emplace_back(true, false, tileSize);  // trawa
-        }
-
-        m_tiles.push_back(std::move(row));
-    }
+    "###############",
+    "#..B.B.B.B.B..#",
+    "#.#B#.#B#.#B#.#",
+    "#.BB.BB.BB.BB.#",
+    "#.#.#B#.#B#.#B#",
+    "#.BB.BB.BB.BB.#",
+    "#.#B#.#B#.#B#.#",
+    "#..B.B.B.B.B..#",
+    "###############"
+}
+{
+    resetBoard();
 }
 
 void Board::draw(sf::RenderTarget& target)
@@ -101,6 +82,29 @@ bool Board::canOccupy(const sf::FloatRect& playerBounds) const
     }
 
     return true;
+}
+
+void Board::resetBoard()
+{
+    m_tiles.clear();
+
+    for (int y = 0; y < m_rows; ++y)
+    {
+        std::vector<Tile> row;
+
+        for (int x = 0; x < m_columns; ++x)
+        {
+            const char cell = m_layout[y][x];
+            if (cell == '#')
+                row.emplace_back(false, false, m_tileSize); // nieprzechodnia ściana
+            else if (cell == 'B')
+                row.emplace_back(false, true, m_tileSize);  // zniszczalny blok
+            else
+                row.emplace_back(true, false, m_tileSize);  // trawa
+        }
+
+        m_tiles.push_back(std::move(row));
+    }
 }
 
 void Board::destroyTile(int column, int row)

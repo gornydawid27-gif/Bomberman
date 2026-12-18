@@ -1,5 +1,6 @@
 #include <SFML/Graphics.hpp>
 #include "Game.h"
+#include "MainMenu.h"
 
 int main()
 {
@@ -10,10 +11,6 @@ int main()
         sf::Style::Default,
         sf::State::Windowed
     );
-
-    // Obiekt Game zarządza planszą, graczem i przebiegiem rozgrywki.
     Game game(window);
-
-    // Uruchamiamy główną pętlę gry.
     game.run();
 }
