@@ -20,7 +20,7 @@ void Tile::draw(sf::RenderTarget& target, float posX, float posY)
     // Kolor pokazuje, czy pole jest niszczalne, blokujące czy przechodnie.
     if (m_destructible)
     {
-        m_shape.setFillColor(sf::Color::Red);
+        m_shape.setFillColor({203, 65, 84});
     } else if (!m_walkable) {
         m_shape.setFillColor(sf::Color::Black);
     } else

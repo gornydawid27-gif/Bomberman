@@ -31,21 +31,23 @@ class Bomb
     // Odmierza czas od utworzenia bomby.
     sf::Clock m_clock;
 
-public:
-    Bomb(sf::Vector2f position, sf::Vector2f size);
-
-    void draw(sf::RenderTarget& target, const Board& board);
-
-    void update(Board& board);
     void explode(Board& board);
     void clearConsequences();
 
-    bool isArmed() {return m_armed;}
-    bool isExploded() {return m_exploded;}
-    bool isToDisappear() {return m_toDisappear;}
-    sf::Vector2f getPosition() {return m_position;}
-    sf::Vector2f getSize() {return m_size;}
-    std::vector<sf::Vector2i>& getAffectedTiles() {return m_affectedTiles;}
+public:
+    Bomb(sf::Vector2f position, sf::Vector2f size);
+
+    void draw(sf::RenderTarget& target, const Board& board) const;
+
+    void update(Board& board);
+
+
+    bool isArmed() const {return m_armed;}
+    bool isExploded() const {return m_exploded;}
+    bool isToDisappear() const {return m_toDisappear;}
+    sf::Vector2f getPosition() const {return m_position;}
+    sf::Vector2f getSize() const {return m_size;}
+    const std::vector<sf::Vector2i>& getAffectedTiles() const {return m_affectedTiles;}
 
     void setOrigin(sf::Vector2f origin);
 

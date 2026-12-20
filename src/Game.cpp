@@ -6,14 +6,27 @@
 #include <SFML/Window/Keyboard.hpp>
 
 
+
 Game::Game(sf::RenderWindow& window)
     :    m_window{window},
+    m_mainMenu{static_cast<float>(window.getSize().x), static_cast<float>(window.getSize().y)},
+    m_endscreen{static_cast<float>(window.getSize().x), static_cast<float>(window.getSize().y)},
     m_board{15,9},
     m_player{static_cast<float>(m_board.getTileHeight() * 0.2)}
 {
     window.setFramerateLimit(60);
     m_enemies.emplace_back(m_board.getTileHeight() * 0.4f, sf::Vector2f{1160.f, 120.f});
     m_enemies.emplace_back(m_board.getTileHeight() * 0.1f, sf::Vector2f{1160.f, 620.f}, 3.f, sf::Color::Blue);
+}
+
+void Game::drawGameplay()
+{
+    m_board.draw(m_window);
+    if (m_bomb)
+        m_bomb->draw(m_window, m_board);
+    m_player.draw(m_window);
+    for (auto& enemy : m_enemies)
+        enemy.draw(m_window);
 }
 
 void Game::run()
@@ -34,24 +47,67 @@ void Game::handleEvents()
         {
             m_window.close();
         }
+        if (m_state == GameState::Menu)
+        {
+            if (const auto choice = m_mainMenu.handleEvents(*event))
+            {
+                if (*choice == 0)
+                {
+                    resetGame();
+                    m_state = GameState::Playing;  // Play
+                }
+                else if (*choice == 1) m_window.close();             // Exit
+            }
+
+        }
+        if (m_state == GameState::Won || m_state == GameState::Lost)
+        {
+            if (event->is<sf::Event::KeyPressed>())
+            {
+                if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Enter))
+                {
+                    m_state = GameState::Menu;
+                }
+            }
+        }
     }
 }
 
 void Game::draw()
 {
-    // Czyścimy poprzednią klatkę i rysujemy obiekty od tła do pierwszego planu.
     m_window.clear();
-    m_board.draw(m_window);
-    if (m_bomb)
-        m_bomb->draw(m_window, m_board);
-    m_player.draw(m_window);
-    for (auto& enemy : m_enemies)
-        enemy.draw(m_window);
+    if (m_state == GameState::Menu)
+    {
+        drawGameplay();
+        m_mainMenu.draw(m_window);
+    }
+    else if (m_state == GameState::Playing)
+    {
+        drawGameplay();
+    } else if (m_state == GameState::Won || m_state == GameState::Lost)
+    {
+        drawGameplay();
+        m_endscreen.draw(m_window);
+    }
     m_window.display();
+}
+
+void Game::resetGame()
+{
+    m_enemies.clear();
+    if (m_bomb) m_bomb = std::nullopt;
+    m_player.reset();
+    m_board.resetBoard();
+
+    m_enemies.emplace_back(m_board.getTileHeight() * 0.4f, sf::Vector2f{1160.f, 120.f});
+    m_enemies.emplace_back(m_board.getTileHeight() * 0.1f, sf::Vector2f{1160.f, 620.f}, 3.f, sf::Color::Blue);
 }
 
 void Game::update()
 {
+
+    if (m_state != GameState::Playing)
+        return;
 
     m_player.move(m_board);
     for (auto& enemy : m_enemies)
@@ -100,7 +156,8 @@ void Game::update()
                 }
                 if (getTile(m_player) == tile)
                 {
-                    m_window.close();
+                    m_endscreen.setOutcome(false);
+                    m_state = GameState::Lost;
                 }
             }
         }
@@ -109,7 +166,16 @@ void Game::update()
     for (const auto& enemy : m_enemies)
     {
         if (m_player.getBounds().findIntersection(enemy.getBounds()))
-            m_window.close();
+        {
+            m_endscreen.setOutcome(false);
+            m_state = GameState::Lost;
+        }
+    }
+
+    if (m_state == GameState::Playing && m_enemies.empty())
+    {
+        m_endscreen.setOutcome(true);
+        m_state = GameState::Won;
     }
 
     // Zapisujemy stan klawisza na potrzeby wykrycia nowego naciśnięcia.

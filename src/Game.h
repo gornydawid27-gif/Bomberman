@@ -8,8 +8,10 @@
 #include "SFML/Graphics/RenderWindow.hpp"
 #include "Board.h"
 #include "Bomb.h"
+#include "Endscreen.h"
 #include "Player.h"
 #include "Enemy.h"
+#include "MainMenu.h"
 
 enum class GameState
 {
@@ -25,8 +27,8 @@ class Game
     sf::RenderWindow& m_window;
 
     GameState m_state{GameState::Menu};
-    sf::Font m_font;
-
+    MainMenu m_mainMenu;
+    Endscreen m_endscreen;
 
     // Główne obiekty rozgrywki.
     Board m_board;
@@ -46,6 +48,7 @@ class Game
     void draw();
 
     void resetGame();
+    void drawGameplay();
 
 public:
 

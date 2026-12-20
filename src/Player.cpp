@@ -30,3 +30,8 @@ void Player::move(const Board& board)
 
     tryMove(dx, dy, board);
 }
+
+void Player::reset()
+{
+    setPosition({120.f, 360.f});
+}

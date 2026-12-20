@@ -22,26 +22,34 @@ void Enemy::move(const Board& board)
             //Ruch w lewo
         case 0:
             if (dx >= 0)
-            dx = -m_velocity;
-            dy = 0.0;
+            {
+                dx = -m_velocity;
+                dy = 0.0;
+            }
             break;
             //Ruch w prawo
         case 1:
             if (dx <= 0)
-            dx = m_velocity;
-            dy = 0.0;
+            {
+                dx = m_velocity;
+                dy = 0.0;
+            }
             break;
             //Ruch w góre
         case 2:
             if (dy >= 0)
-            dy = -m_velocity;
-            dx = 0.0;
+            {
+                dy = -m_velocity;
+                dx = 0.0;
+            }
             break;
             //Ruch w dół
         case 3:
             if (dy <= 0)
-            dy = m_velocity;
-            dx = 0.0;
+            {
+                dy = m_velocity;
+                dx = 0.0;
+            }
             break;
         }
         m_clock.restart();
