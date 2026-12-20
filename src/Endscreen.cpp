@@ -8,7 +8,7 @@
 
 
 Endscreen::Endscreen(float width, float height):
-text(font, "You Won!", 200),
+text(font, "You Win!", 200),
 subtext(font, "Press Enter to return to menu", 60)
 {
     if (!font.openFromFile("assets/fonts/arial.ttf"))
@@ -30,7 +30,7 @@ void Endscreen::setOutcome(const bool win)
 {
     if (win)
     {
-        text.setString("You Won!");
+        text.setString("You Win!");
     } else
     {
         text.setString("You Lose!");
